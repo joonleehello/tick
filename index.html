@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+    <meta name="theme-color" content="#000000">
+    <title>TICK.</title>
+    <meta name="description" content="Stop the clock at the exact time. The numbers will not make it easy.">
+    <link rel="manifest" href="manifest.webmanifest">
+    <link rel="icon" type="image/png" href="icons/icon-192.png">
+    <link rel="apple-touch-icon" href="icons/icon-192.png">
+    <script>
+      // The game keeps its theme here (TickTheme.cs). Read early, so the page never starts in the other colours.
+      (function () {
+        var theme = "pure";
+        try { if (localStorage.getItem("tick_eye_comfort") === "stealth") theme = "stealth"; } catch (e) { }
+        document.documentElement.dataset.theme = theme;
+        if (theme === "stealth") document.querySelector('meta[name="theme-color"]').content = "#0D0D0F";
+      })();
+    </script>
+    <style>
+      :root, [data-theme="pure"] { --bg-primary: #000; --border-subtle: #3a3a37; --text-primary: #f4f4f2; --text-muted: #8a8a86; }
+      [data-theme="stealth"] { --bg-primary: #0D0D0F; --border-subtle: #222228; --text-primary: #E6E6EA; --text-muted: #7E7E87; }
+      html, body { margin: 0; height: 100%; overflow: hidden; background: var(--bg-primary); }
+      body { -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; overscroll-behavior: none; }
+      canvas { position: fixed; inset: 0; width: 100%; height: 100%; display: block; background: var(--bg-primary); outline: none; touch-action: none; -webkit-tap-highlight-color: transparent; }
+      /* Unity's phone keyboard field. iOS zooms the page into any field below 16px, and the canvas blocks zooming out. */
+      input, textarea { font-size: 16px !important; }
+      #loading { position: fixed; left: 50%; top: 50%; width: 160px; height: 1px; margin-left: -80px; background: var(--border-subtle); }
+      #bar { width: 0; height: 100%; background: var(--text-primary); }
+      #message { position: fixed; left: 24px; right: 24px; top: 50%; margin-top: 24px; text-align: center; color: var(--text-muted); font: 14px/1.5 sans-serif; }
+    </style>
+  </head>
+  <body>
+    <canvas id="unity-canvas" tabindex="-1"></canvas>
+    <div id="loading"><div id="bar"></div></div>
+    <div id="message" role="status"></div>
+    <script>
+      var canvas = document.getElementById("unity-canvas");
+      var loading = document.getElementById("loading");
+      var message = document.getElementById("message");
+      function fail(text) { message.textContent = text; }
+
+      var config = {
+        arguments: [],
+        dataUrl: "Build/WebGL-Tick-Store.data.unityweb",
+        frameworkUrl: "Build/WebGL-Tick-Store.framework.js.unityweb",
+        codeUrl: "Build/WebGL-Tick-Store.wasm.unityweb",
+        streamingAssetsUrl: "StreamingAssets",
+        companyName: "JoonleeHello",
+        productName: "TICK.",
+        productVersion: "1.0",
+        showBanner: function (text, type) { if (type === "error") fail(text); else console.warn(text); }
+      };
+
+      var script = document.createElement("script");
+      script.src = "Build/WebGL-Tick-Store.loader.js";
+      script.onerror = function () { fail("The game could not be loaded. Please reload the page."); };
+      script.onload = function () {
+        createUnityInstance(canvas, config, function (progress) {
+          document.getElementById("bar").style.width = 100 * progress + "%";
+        }).then(function () {
+          loading.style.display = "none";
+          canvas.focus();
+        }).catch(fail);
+      };
+      document.body.appendChild(script);
+    </script>
+    <script>
+      // After the game has started, so saving the offline copy does not compete with loading the game.
+      if ("serviceWorker" in navigator) {
+        var saveCopy = function () { navigator.serviceWorker.register("sw.js").catch(console.warn); };
+        var started = new MutationObserver(function () {
+          if (loading.style.display !== "none") return;
+          started.disconnect();
+          saveCopy();
+        });
+        started.observe(loading, { attributes: true, attributeFilter: ["style"] });
+      }
+    </script>
+  </body>
+</html>
