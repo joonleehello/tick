@@ -1,6 +1,6 @@
 // Keeps one complete copy of the game, so it also starts without a connection. The build fills in both values:
 // file names stay the same between builds, so a new build must never share a cache with an older one.
-const VERSION = "8002653a1c1c";
+const VERSION = "05c15a0b0836";
 const FILES = ["./", "Build/WebGL-Tick-Store.data.unityweb", "Build/WebGL-Tick-Store.framework.js.unityweb", "Build/WebGL-Tick-Store.loader.js", "Build/WebGL-Tick-Store.wasm.unityweb", "icons/icon-192.png", "icons/icon-512.png", "icons/maskable-512.png", "index.html", "manifest.webmanifest", "privacy.html"];
 const PREFIX = "tick-";
 const CACHE = PREFIX + VERSION;
